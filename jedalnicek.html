@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jedálniček — Martin & Zuzka</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F7F4EF;
+    --bg2: #EEEAE3;
+    --bg3: #E4DFD6;
+    --card: #FDFCFA;
+    --text: #2A2520;
+    --text2: #6B6158;
+    --text3: #9B9088;
+    --accent: #C4581A;
+    --accent2: #E8956A;
+    --accent-light: #FAF0E8;
+    --green: #3A7D4C;
+    --green-light: #EAF2EC;
+    --border: #DDD8CF;
+    --border2: #C9C3B8;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0 0 60px;
+  }
+
+  /* HEADER */
+  .app-header {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 24px 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .app-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  .app-subtitle {
+    font-size: 12px;
+    color: var(--text3);
+    margin-bottom: 16px;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 0;
+  }
+
+  .tab {
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text3);
+    border: none;
+    background: none;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .tab:hover:not(.active) {
+    color: var(--text2);
+  }
+
+  /* PAGES */
+  .page { display: none; padding: 20px 16px; }
+  .page.active { display: block; }
+
+  /* DAY SELECTOR */
+  .day-nav {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 20px;
+    scrollbar-width: none;
+  }
+  .day-nav::-webkit-scrollbar { display: none; }
+
+  .day-btn {
+    flex-shrink: 0;
+    padding: 8px 14px;
+    border-radius: 50px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text2);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.18s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .day-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+
+  .day-btn:hover:not(.active) {
+    border-color: var(--border2);
+    background: var(--bg2);
+  }
+
+  /* PERSON TOGGLE */
+  .person-toggle {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    background: var(--bg2);
+    border-radius: 50px;
+    padding: 4px;
+  }
+
+  .person-btn {
+    flex: 1;
+    padding: 8px 16px;
+    border-radius: 50px;
+    border: none;
+    background: none;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.18s;
+    color: var(--text3);
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .person-btn.active {
+    background: var(--card);
+    color: var(--accent);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+
+  /* MEAL CARDS */
+  .meal-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+
+  .meal-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .meal-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+
+  .meal-icon.breakfast { background: #FEF3E2; }
+  .meal-icon.snack { background: var(--green-light); }
+  .meal-icon.dinner { background: #EEF0FE; }
+
+  .meal-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text3);
+  }
+
+  .meal-kcal {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--text3);
+    background: var(--bg2);
+    padding: 3px 8px;
+    border-radius: 20px;
+  }
+
+  .meal-body {
+    padding: 14px 16px;
+  }
+
+  .meal-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: var(--text);
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+
+  .meal-portions {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .portion-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.4;
+  }
+
+  .portion-label {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .portion-label.martin {
+    background: #FEF0E8;
+    color: #B34A12;
+  }
+
+  .portion-label.zuzka {
+    background: #EAF2EC;
+    color: #2E6640;
+  }
+
+  /* SHOPPING LIST */
+  .shop-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .shop-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+  }
+
+  .reset-btn {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text3);
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.18s;
+  }
+
+  .reset-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .progress-wrap {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+
+  .progress-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 8px;
+  }
+
+  .progress-bar {
+    height: 6px;
+    background: var(--bg2);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--green);
+    border-radius: 3px;
+    transition: width 0.3s ease;
+  }
+
+  .cat-section { margin-bottom: 20px; }
+
+  .cat-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 8px;
+    padding: 0 4px;
+  }
+
+  .shop-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .shop-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+    cursor: pointer;
+  }
+
+  .shop-item:last-child { border-bottom: none; }
+  .shop-item:active { background: var(--bg2); }
+
+  .shop-check {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border2);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.18s;
+  }
+
+  .shop-item.checked .shop-check {
+    background: var(--green);
+    border-color: var(--green);
+  }
+
+  .checkmark {
+    display: none;
+    width: 10px;
+    height: 6px;
+    border-left: 2px solid white;
+    border-bottom: 2px solid white;
+    transform: rotate(-45deg) translateY(-1px);
+  }
+
+  .shop-item.checked .checkmark { display: block; }
+
+  .shop-item-name {
+    font-size: 14px;
+    color: var(--text);
+    flex: 1;
+    transition: all 0.18s;
+  }
+
+  .shop-item.checked .shop-item-name {
+    text-decoration: line-through;
+    color: var(--text3);
+  }
+
+  .shop-item-qty {
+    font-size: 13px;
+    color: var(--text3);
+  }
+
+  .shop-item.checked .shop-item-qty {
+    color: var(--text3);
+    opacity: 0.5;
+  }
+
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="app-title">Jedálniček</div>
+  <div class="app-subtitle">Martin &amp; Lucia — týždenný plán</div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('jedalnicek')">📋 Jedálniček</button>
+    <button class="tab" onclick="switchTab('nakup')">🛒 Nákup</button>
+  </div>
+</div>
+
+<!-- JEDÁLNIČEK -->
+<div id="page-jedalnicek" class="page active">
+
+  <div class="day-nav" id="dayNav"></div>
+
+  <div class="person-toggle">
+    <button class="person-btn active" onclick="setPerson('obaja')" id="btn-obaja">Obaja</button>
+    <button class="person-btn" onclick="setPerson('martin')" id="btn-martin">Martin</button>
+    <button class="person-btn" onclick="setPerson('zuzka')" id="btn-zuzka">Lucia</button>
+  </div>
+
+  <div id="mealCards"></div>
+
+</div>
+
+<!-- NÁKUPNÝ ZOZNAM -->
+<div id="page-nakup" class="page">
+
+  <div class="shop-header">
+    <div class="shop-title">Nákupný zoznam</div>
+    <button class="reset-btn" onclick="resetShop()">↺ Resetovať</button>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-top">
+      <span>Zaškrtnuté položky</span>
+      <span id="shopCount">0 / 0</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="shopProgress" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div id="shopList"></div>
+
+</div>
+
+<script>
+const DAYS = ['Pondelok','Utorok','Streda','Štvrtok','Piatok','Sobota','Nedeľa'];
+const SHORT = ['Po','Ut','St','Št','Pi','So','Ne'];
+
+const meals = [
+  // Pondelok
+  [
+    { type:'breakfast', name:'Grécky jogurt s vločkami a banánom', martin:'jogurt 250 g + vločky 40 g + ½ banána', zuzka:'jogurt 150 g + vločky 25 g + ¼ banána', kcalM:390, kcalZ:245 },
+    { type:'snack', name:'Tuniak + celozrnný chlebík', martin:'1 konzerva (185 g) + 1 chlebík', zuzka:'½ konzervy + 1 chlebík', kcalM:210, kcalZ:125 },
+    { type:'dinner', name:'Pečené kuracie prsia so zeleninou a ryžou', martin:'prsia 200 g + zelenina 200 g + ryža 60 g', zuzka:'prsia 130 g + zelenina 200 g + ryža 30 g', kcalM:590, kcalZ:370 },
+  ],
+  // Utorok
+  [
+    { type:'breakfast', name:'Cottage cheese s chlebom a uhorkou', martin:'cottage 200 g + 2 plátky chleba', zuzka:'cottage 120 g + 1 plátok chleba', kcalM:400, kcalZ:240 },
+    { type:'snack', name:'Grécky jogurt', martin:'200 g', zuzka:'120 g', kcalM:190, kcalZ:115 },
+    { type:'dinner', name:'Losos na panvici s brokolicou', martin:'losos 200 g + brokolica 250 g', zuzka:'losos 130 g + brokolica 250 g', kcalM:610, kcalZ:400 },
+  ],
+  // Streda
+  [
+    { type:'breakfast', name:'Vajcia natvrdo s chlebom a paradajkou', martin:'3 vajcia + 1 plátok chleba', zuzka:'2 vajcia + 1 tenký plátok', kcalM:380, kcalZ:240 },
+    { type:'snack', name:'Cottage cheese s mrkvou', martin:'150 g + 2 mrkvy', zuzka:'80 g + 1 mrkva', kcalM:195, kcalZ:110 },
+    { type:'dinner', name:'Kuracie prsia so šalátom a olivovým olejom', martin:'prsia 200 g + šalát + olej 10 ml', zuzka:'prsia 130 g + šalát + olej 5 ml', kcalM:580, kcalZ:370 },
+  ],
+  // Štvrtok
+  [
+    { type:'breakfast', name:'Grécky jogurt so semienkami a jablkom', martin:'jogurt 250 g + semienka 20 g + 1 jablko', zuzka:'jogurt 150 g + semienka 10 g + ½ jablka', kcalM:400, kcalZ:245 },
+    { type:'snack', name:'Tuniak + celozrnný chlebík', martin:'1 konzerva (185 g) + 1 chlebík', zuzka:'½ konzervy + 1 chlebík', kcalM:210, kcalZ:125 },
+    { type:'dinner', name:'Tuniak s celozrnnými cestovinami a paradajkami', martin:'tuniak 185 g + cestoviny 70 g', zuzka:'tuniak 100 g + cestoviny 40 g', kcalM:600, kcalZ:370 },
+  ],
+  // Piatok
+  [
+    { type:'breakfast', name:'Cottage cheese s chlebom a paprikou', martin:'cottage 200 g + 2 plátky chleba', zuzka:'cottage 120 g + 1 plátok chleba', kcalM:400, kcalZ:240 },
+    { type:'snack', name:'Grécky jogurt', martin:'200 g', zuzka:'120 g', kcalM:190, kcalZ:115 },
+    { type:'dinner', name:'Losos s pečenou zeleninou (cuketa, paprika)', martin:'losos 200 g + zelenina 300 g', zuzka:'losos 130 g + zelenina 300 g', kcalM:610, kcalZ:395 },
+  ],
+  // Sobota
+  [
+    { type:'breakfast', name:'Vajcia natvrdo s avokádom a chlebom', martin:'3 vajcia + ½ avokáda + 1 plátok', zuzka:'2 vajcia + ¼ avokáda + 1 tenký plátok', kcalM:420, kcalZ:270 },
+    { type:'snack', name:'Orechy a jablko', martin:'30 g orechov + 1 jablko', zuzka:'15 g orechov + ½ jablka', kcalM:215, kcalZ:115 },
+    { type:'dinner', name:'Kuracie prsia so zemiakmi a šalátom', martin:'prsia 200 g + zemiaky 200 g + šalát', zuzka:'prsia 130 g + zemiaky 120 g + šalát', kcalM:600, kcalZ:380 },
+  ],
+  // Nedeľa
+  [
+    { type:'breakfast', name:'Grécky jogurt s vločkami a jahodami', martin:'jogurt 250 g + vločky 40 g + hrsť jahôd', zuzka:'jogurt 150 g + vločky 25 g + malá hrsť', kcalM:390, kcalZ:240 },
+    { type:'snack', name:'Cottage cheese s uhorkou', martin:'150 g + uhorka', zuzka:'80 g + ½ uhorky', kcalM:190, kcalZ:100 },
+    { type:'dinner', name:'Miešané vajcia s chlebom a zeleninou', martin:'3 vajcia + 2 plátky chleba + zelenina', zuzka:'2 vajcia + 1 plátok chleba + zelenina', kcalM:580, kcalZ:360 },
+  ],
+];
+
+const MEAL_ICONS = { breakfast:'🥣', snack:'🍎', dinner:'🍽' };
+const MEAL_LABELS = { breakfast:'Raňajky', snack:'Desiata', dinner:'Večera' };
+
+let activeDay = 0;
+let activePerson = 'obaja';
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', (i===0 && tab==='jedalnicek')||(i===1 && tab==='nakup')));
+  document.getElementById('page-jedalnicek').classList.toggle('active', tab==='jedalnicek');
+  document.getElementById('page-nakup').classList.toggle('active', tab==='nakup');
+}
+
+function buildDayNav() {
+  const nav = document.getElementById('dayNav');
+  nav.innerHTML = SHORT.map((d,i) => `<button class="day-btn${i===0?' active':''}" onclick="setDay(${i})">${d}</button>`).join('');
+}
+
+function setDay(i) {
+  activeDay = i;
+  document.querySelectorAll('.day-btn').forEach((b,j) => b.classList.toggle('active', i===j));
+  renderMeals();
+}
+
+function setPerson(p) {
+  activePerson = p;
+  ['obaja','martin','zuzka'].forEach(x => document.getElementById('btn-'+x).classList.toggle('active', x===p));
+  renderMeals();
+}
+
+function renderMeals() {
+  const dayMeals = meals[activeDay];
+  const cards = dayMeals.map(m => {
+    const showM = activePerson === 'obaja' || activePerson === 'martin';
+    const showZ = activePerson === 'obaja' || activePerson === 'zuzka';
+    let kcalStr = '';
+    if (activePerson === 'martin') kcalStr = m.kcalM + ' kcal';
+    else if (activePerson === 'zuzka') kcalStr = m.kcalZ + ' kcal';
+    else kcalStr = m.kcalM + ' / ' + m.kcalZ + ' kcal';
+
+    return `<div class="meal-card">
+      <div class="meal-header">
+        <div class="meal-icon ${m.type}">${MEAL_ICONS[m.type]}</div>
+        <div class="meal-title">${MEAL_LABELS[m.type]}</div>
+        <div class="meal-kcal">${kcalStr}</div>
+      </div>
+      <div class="meal-body">
+        <div class="meal-name">${m.name}</div>
+        <div class="meal-portions">
+          ${showM ? `<div class="portion-row"><span class="portion-label martin">Martin</span>${m.martin}</div>` : ''}
+          ${showZ ? `<div class="portion-row"><span class="portion-label zuzka">Lucia</span>${m.zuzka}</div>` : ''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('mealCards').innerHTML = cards;
+}
+
+// SHOPPING
+const shopCategories = [
+  { title: 'Bielkoviny', items: [
+    { name: 'Kuracie prsia', qty: '~1,2 kg' },
+    { name: 'Losos (filety)', qty: '~900 g' },
+    { name: 'Tuniak v šťave (plechovky)', qty: '5 ks (185 g)' },
+    { name: 'Vajcia', qty: '18 ks' },
+  ]},
+  { title: 'Mliečne výrobky', items: [
+    { name: 'Grécky jogurt (10 %)', qty: '~1,5 kg' },
+    { name: 'Cottage cheese', qty: '~1 kg' },
+  ]},
+  { title: 'Zelenina & ovocie', items: [
+    { name: 'Brokolica', qty: '1 veľká hlávka' },
+    { name: 'Cuketa', qty: '2 ks' },
+    { name: 'Paprika', qty: '4 ks' },
+    { name: 'Paradajky', qty: '6 ks' },
+    { name: 'Uhorky šalátové', qty: '3 ks' },
+    { name: 'Mrkva', qty: '500 g' },
+    { name: 'Jablká', qty: '4 ks' },
+    { name: 'Banány', qty: '2 ks' },
+    { name: 'Jahody (čerstvé/mrazené)', qty: '300 g' },
+    { name: 'Avokádo', qty: '2 ks' },
+  ]},
+  { title: 'Pečivo & sacharidy', items: [
+    { name: 'Celozrnný chlieb', qty: '2 bochníky' },
+    { name: 'Celozrnné chlebíky', qty: '1 balenie' },
+    { name: 'Ovsené vločky', qty: '500 g' },
+    { name: 'Celozrnné cestoviny', qty: '500 g' },
+    { name: 'Ryža (varná v sáčku)', qty: '1 balenie' },
+    { name: 'Zemiaky', qty: '~1 kg' },
+  ]},
+  { title: 'Ostatné & doplnky', items: [
+    { name: 'Orechy (vlašské/mandle)', qty: '200 g' },
+    { name: 'Semienka (chia/dýňové)', qty: '150 g' },
+    { name: 'Olivový olej', qty: '1 fľaša' },
+    { name: 'Koreniny (soľ, korenie, cesnak)', qty: 'podľa zásoby' },
+  ]},
+];
+
+let shopState = {};
+
+function buildShopKey(ci, ii) { return `${ci}-${ii}`; }
+
+function initShop() {
+  const saved = localStorage.getItem('shopState');
+  if (saved) {
+    shopState = JSON.parse(saved);
+  } else {
+    shopState = {};
+  }
+  renderShop();
+}
+
+function saveShop() {
+  localStorage.setItem('shopState', JSON.stringify(shopState));
+}
+
+function toggleItem(ci, ii) {
+  const k = buildShopKey(ci, ii);
+  shopState[k] = !shopState[k];
+  saveShop();
+  renderShop();
+}
+
+function resetShop() {
+  shopState = {};
+  saveShop();
+  renderShop();
+}
+
+function renderShop() {
+  let total = 0, done = 0;
+  const html = shopCategories.map((cat, ci) => {
+    const itemsHtml = cat.items.map((item, ii) => {
+      const k = buildShopKey(ci, ii);
+      const checked = !!shopState[k];
+      total++;
+      if (checked) done++;
+      return `<div class="shop-item${checked?' checked':''}" onclick="toggleItem(${ci},${ii})">
+        <div class="shop-check"><div class="checkmark"></div></div>
+        <span class="shop-item-name">${item.name}</span>
+        <span class="shop-item-qty">${item.qty}</span>
+      </div>`;
+    }).join('');
+    return `<div class="cat-section">
+      <div class="cat-title">${cat.title}</div>
+      <div class="shop-card">${itemsHtml}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('shopList').innerHTML = html;
+  document.getElementById('shopCount').textContent = `${done} / ${total}`;
+  document.getElementById('shopProgress').style.width = total ? Math.round(done/total*100)+'%' : '0%';
+}
+
+buildDayNav();
+renderMeals();
+initShop();
+</script>
+</body>
+</html>
